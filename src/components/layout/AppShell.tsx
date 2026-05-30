@@ -9,7 +9,7 @@ interface AppShellProps {
 
 export function AppShell({ children, onOpenSettings }: AppShellProps) {
   return (
-    <div className="flex flex-col h-screen w-screen">
+    <div className="flex flex-col h-screen w-screen bg-[var(--color-bg-base)]">
       <Toolbar />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />

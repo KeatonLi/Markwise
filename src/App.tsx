@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AppShell } from "./components/layout/AppShell";
 import { MarkdownEditor } from "./components/editor/MarkdownEditor";
 import { WelcomePage } from "./components/welcome/WelcomePage";
@@ -13,6 +13,9 @@ function App() {
   useAutoSave();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const currentFilePath = useFileStore((s) => s.currentFilePath);
+  const loadRecent = useFileStore((s) => s.loadRecent);
+
+  useEffect(() => { loadRecent(); }, []);
 
   return (
     <>

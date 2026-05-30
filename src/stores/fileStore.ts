@@ -7,16 +7,35 @@ export interface FileNode {
   children?: FileNode[];
 }
 
+interface RecentEntry {
+  path: string;
+  name: string;
+  isFolder: boolean;
+  timestamp: number;
+}
+
+function loadRecent(): RecentEntry[] {
+  try {
+    const raw = localStorage.getItem("markwise_recent");
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function saveRecent(entries: RecentEntry[]) {
+  localStorage.setItem("markwise_recent", JSON.stringify(entries.slice(0, 20)));
+}
+
 interface FileState {
   workspacePath: string | null;
   currentFilePath: string | null;
   currentFileName: string | null;
   fileTree: FileNode[];
-  recentWorkspaces: string[];
+  recentEntries: RecentEntry[];
   setWorkspace: (path: string) => void;
   setCurrentFile: (path: string, name: string) => void;
   setFileTree: (tree: FileNode[]) => void;
-  addRecentWorkspace: (path: string) => void;
+  addRecent: (path: string, name: string, isFolder: boolean) => void;
+  loadRecent: () => void;
 }
 
 export const useFileStore = create<FileState>((set) => ({
@@ -24,13 +43,16 @@ export const useFileStore = create<FileState>((set) => ({
   currentFilePath: null,
   currentFileName: null,
   fileTree: [],
-  recentWorkspaces: [],
+  recentEntries: [],
   setWorkspace: (path) => set({ workspacePath: path }),
   setCurrentFile: (path, name) => set({ currentFilePath: path, currentFileName: name }),
   setFileTree: (tree) => set({ fileTree: tree }),
-  addRecentWorkspace: (path) =>
+  addRecent: (path, name, isFolder) =>
     set((state) => {
-      const filtered = state.recentWorkspaces.filter((p) => p !== path);
-      return { recentWorkspaces: [path, ...filtered].slice(0, 10) };
+      const filtered = state.recentEntries.filter((e) => e.path !== path);
+      const entries = [{ path, name, isFolder, timestamp: Date.now() }, ...filtered].slice(0, 20);
+      saveRecent(entries);
+      return { recentEntries: entries };
     }),
+  loadRecent: () => set({ recentEntries: loadRecent() }),
 }));

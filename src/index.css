@@ -1,5 +1,80 @@
-/* Tailwind CSS v4 will inject styles here */
+@import "tailwindcss";
+
+@theme {
+  /* 亮色主题 (默认) */
+  --color-bg-primary: #FFFFFF;
+  --color-bg-secondary: #F3F3F3;
+  --color-bg-code: #F5F5F5;
+  --color-text-primary: #1A1A1A;
+  --color-text-heading: #000000;
+  --color-accent: #007ACC;
+  --color-accent-hover: #005A9E;
+  --color-selection: #ADD6FF;
+  --color-border: #E5E5E5;
+  --color-bg-menu: #FFFFFF;
+  --color-text-secondary: #666666;
+  --color-bg-statusbar: #F3F3F3;
+  --color-bg-toast: #333333;
+  --color-text-toast: #FFFFFF;
+}
+
+/* 暗色主题 */
+.dark {
+  --color-bg-primary: #2D2D2D;
+  --color-bg-secondary: #252525;
+  --color-bg-code: #1E1E1E;
+  --color-text-primary: #CCCCCC;
+  --color-text-heading: #FFFFFF;
+  --color-accent: #C08A5E;
+  --color-accent-hover: #A0724A;
+  --color-selection: #4A3728;
+  --color-border: #404040;
+  --color-bg-menu: #333333;
+  --color-text-secondary: #999999;
+  --color-bg-statusbar: #252525;
+  --color-bg-toast: #555555;
+  --color-text-toast: #FFFFFF;
+}
+
 body {
   margin: 0;
   padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  overflow: hidden;
+}
+
+/* TipTap 编辑器基础样式 */
+.ProseMirror {
+  outline: none;
+  min-height: 100%;
+  padding: 2rem 4rem;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.ProseMirror h1 { font-size: 2em; font-weight: 700; color: var(--color-text-heading); margin: 0.67em 0; }
+.ProseMirror h2 { font-size: 1.5em; font-weight: 600; color: var(--color-text-heading); margin: 0.75em 0; }
+.ProseMirror h3 { font-size: 1.17em; font-weight: 600; color: var(--color-text-heading); margin: 0.83em 0; }
+.ProseMirror p { margin: 0.5em 0; }
+.ProseMirror code { background: var(--color-bg-code); padding: 0.2em 0.4em; border-radius: 3px; font-size: 0.9em; }
+.ProseMirror pre { background: var(--color-bg-code); padding: 1em; border-radius: 6px; overflow-x: auto; }
+.ProseMirror pre code { background: none; padding: 0; }
+.ProseMirror blockquote { border-left: 3px solid var(--color-accent); padding-left: 1em; margin-left: 0; color: var(--color-text-secondary); }
+.ProseMirror ul, .ProseMirror ol { padding-left: 1.5em; }
+.ProseMirror a { color: var(--color-accent); text-decoration: underline; }
+.ProseMirror img { max-width: 100%; height: auto; }
+.ProseMirror table { border-collapse: collapse; width: 100%; }
+.ProseMirror th, .ProseMirror td { border: 1px solid var(--color-border); padding: 0.5em 1em; }
+.ProseMirror th { background: var(--color-bg-secondary); }
+.ProseMirror ::selection { background: var(--color-selection); }
+
+/* p 标签内如果为空，显示占位符 */
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: var(--color-text-secondary);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
 }

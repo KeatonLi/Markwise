@@ -20,7 +20,11 @@ function App() {
   return (
     <>
       <AppShell onOpenSettings={() => setSettingsOpen(true)}>
-        {currentFilePath ? <MarkdownEditor /> : <WelcomePage />}
+        {currentFilePath ? (
+          <MarkdownEditor key={currentFilePath} />
+        ) : (
+          <WelcomePage />
+        )}
       </AppShell>
       <AISettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <ToastContainer />

@@ -1,7 +1,23 @@
 import { useState } from "react";
+import { FileTree } from "../files/FileTree";
+import { useFileStore } from "../../stores/fileStore";
+import { readFile } from "../../lib/fs";
+import { useEditorStore } from "../../stores/editorStore";
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
+  const { setCurrentFile, workspacePath } = useFileStore();
+  const setContent = useEditorStore((s) => s.setContent);
+
+  const handleFileClick = async (path: string, name: string) => {
+    try {
+      const content = await readFile(path);
+      setCurrentFile(path, name);
+      setContent(content);
+    } catch (e) {
+      console.error("打开文件失败:", e);
+    }
+  };
 
   if (collapsed) {
     return (
@@ -30,7 +46,11 @@ export function Sidebar() {
         </button>
       </div>
       <div className="flex-1 overflow-y-auto p-2">
-        <p className="text-xs text-[var(--color-text-secondary)] p-2">请打开一个文件夹</p>
+        {workspacePath ? (
+          <FileTree onFileClick={handleFileClick} />
+        ) : (
+          <p className="text-xs text-[var(--color-text-secondary)] p-2">请打开一个文件夹</p>
+        )}
       </div>
     </div>
   );

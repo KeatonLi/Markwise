@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/nicehash/com.github/main/cli/schema.json",
   "productName": "Markwise",
   "version": "0.1.0",
-  "identifier": "com.markwise.app",
+  "identifier": "com.markwise.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -34,9 +34,5 @@
       "icons/icon.ico"
     ]
   },
-  "plugins": {
-    "fs": {
-      "scope": ["**"]
-    }
-  }
+  "plugins": {}
 }

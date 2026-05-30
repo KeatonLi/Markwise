@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { AppShell } from "./components/layout/AppShell";
 import { MarkdownEditor } from "./components/editor/MarkdownEditor";
 import { WelcomePage } from "./components/welcome/WelcomePage";
-import { SettingsDialog } from "./components/settings/SettingsDialog";
+import { AISettingsPanel } from "./components/settings/AISettingsPanel";
 import { ToastContainer } from "./components/shared/Toast";
 import { useTheme } from "./hooks/useTheme";
 import { useAutoSave } from "./hooks/useAutoSave";
@@ -14,23 +14,12 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const currentFilePath = useFileStore((s) => s.currentFilePath);
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key === ",") {
-        e.preventDefault();
-        setSettingsOpen(true);
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
-
   return (
     <>
-      <AppShell>
+      <AppShell onOpenSettings={() => setSettingsOpen(true)}>
         {currentFilePath ? <MarkdownEditor /> : <WelcomePage />}
       </AppShell>
-      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <AISettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <ToastContainer />
     </>
   );

@@ -25,47 +25,23 @@ export async function executeAIOperation(
   }
 
   const prompt = AI_PROMPTS[operation] + selectedText;
-  const isAnthropic = settings.aiProvider === "anthropic";
-
-  let endpoint: string;
-  let headers: Record<string, string>;
-  let body: Record<string, unknown>;
-
-  if (isAnthropic) {
-    endpoint = `${settings.aiEndpoint || "https://api.anthropic.com"}/v1/messages`;
-    headers = {
-      "Content-Type": "application/json",
-      "x-api-key": settings.aiApiKey,
-      "anthropic-version": "2023-06-01",
-    };
-    body = {
-      model: settings.aiModel || "claude-sonnet-4-6-20250514",
-      max_tokens: 4096,
-      messages: [{ role: "user", content: prompt }],
-      stream: true,
-    };
-  } else {
-    endpoint = `${settings.aiEndpoint || "https://api.openai.com"}/v1/chat/completions`;
-    headers = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${settings.aiApiKey}`,
-    };
-    body = {
-      model: settings.aiModel || "gpt-4o",
-      messages: [{ role: "user", content: prompt }],
-      stream: true,
-    };
-  }
+  const endpoint = `${settings.aiEndpoint || "https://api.openai.com"}/v1/chat/completions`;
 
   const response = await fetch(endpoint, {
     method: "POST",
-    headers,
-    body: JSON.stringify(body),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${settings.aiApiKey}`,
+    },
+    body: JSON.stringify({
+      model: settings.aiModel || "gpt-4o",
+      messages: [{ role: "user", content: prompt }],
+      stream: true,
+    }),
     signal: abortSignal,
   });
 
   if (!response.ok) {
-    const errText = await response.text().catch(() => "");
     throw new Error(`API 请求失败 (${response.status})`);
   }
 
@@ -89,20 +65,13 @@ export async function executeAIOperation(
 
         try {
           const parsed = JSON.parse(data);
-          let text = "";
-
-          if (isAnthropic) {
-            text = parsed.delta?.text || parsed.content_block?.text || "";
-          } else {
-            text = parsed.choices?.[0]?.delta?.content || "";
-          }
-
+          const text = parsed.choices?.[0]?.delta?.content || "";
           if (text) {
             result += text;
             useAIStore.getState().appendStreamContent(text);
           }
         } catch {
-          // 跳过无法解析的块
+          // 跳过无法解析的数据块
         }
       }
     }

@@ -2,7 +2,12 @@ import { Toolbar } from "./Toolbar";
 import { StatusBar } from "./StatusBar";
 import { Sidebar } from "./Sidebar";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+interface AppShellProps {
+  children: React.ReactNode;
+  onOpenSettings: () => void;
+}
+
+export function AppShell({ children, onOpenSettings }: AppShellProps) {
   return (
     <div className="flex flex-col h-screen w-screen">
       <Toolbar />
@@ -12,7 +17,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
-      <StatusBar />
+      <StatusBar onOpenSettings={onOpenSettings} />
     </div>
   );
 }

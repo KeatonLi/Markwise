@@ -15,12 +15,9 @@ interface RecentEntry {
 }
 
 function loadRecent(): RecentEntry[] {
-  try {
-    const raw = localStorage.getItem("markwise_recent");
-    return raw ? JSON.parse(raw) : [];
-  } catch { return []; }
+  try { const raw = localStorage.getItem("markwise_recent"); return raw ? JSON.parse(raw) : []; }
+  catch { return []; }
 }
-
 function saveRecent(entries: RecentEntry[]) {
   localStorage.setItem("markwise_recent", JSON.stringify(entries.slice(0, 20)));
 }
@@ -31,11 +28,13 @@ interface FileState {
   currentFileName: string | null;
   fileTree: FileNode[];
   recentEntries: RecentEntry[];
+  refreshKey: number;
   setWorkspace: (path: string) => void;
   setCurrentFile: (path: string, name: string) => void;
   setFileTree: (tree: FileNode[]) => void;
   addRecent: (path: string, name: string, isFolder: boolean) => void;
   loadRecent: () => void;
+  refresh: () => void;
 }
 
 export const useFileStore = create<FileState>((set) => ({
@@ -44,6 +43,7 @@ export const useFileStore = create<FileState>((set) => ({
   currentFileName: null,
   fileTree: [],
   recentEntries: [],
+  refreshKey: 0,
   setWorkspace: (path) => set({ workspacePath: path }),
   setCurrentFile: (path, name) => set({ currentFilePath: path, currentFileName: name }),
   setFileTree: (tree) => set({ fileTree: tree }),
@@ -55,4 +55,5 @@ export const useFileStore = create<FileState>((set) => ({
       return { recentEntries: entries };
     }),
   loadRecent: () => set({ recentEntries: loadRecent() }),
+  refresh: () => set((s) => ({ refreshKey: s.refreshKey + 1 })),
 }));

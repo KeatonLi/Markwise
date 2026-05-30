@@ -8,13 +8,13 @@ interface FileTreeProps {
 }
 
 export function FileTree({ onFileClick }: FileTreeProps) {
-  const { workspacePath, fileTree, currentFilePath, setFileTree } = useFileStore();
+  const { workspacePath, fileTree, currentFilePath, setFileTree, refreshKey } = useFileStore();
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!workspacePath) return;
     loadDir(workspacePath);
-  }, [workspacePath]);
+  }, [workspacePath, refreshKey]);
 
   const loadDir = async (dirPath: string) => {
     try {
@@ -43,15 +43,15 @@ export function FileTree({ onFileClick }: FileTreeProps) {
     nodes.map((node) => (
       <div key={node.path}>
         <div
-          className={`flex items-center gap-1.5 px-2 py-0.5 cursor-pointer rounded-md text-[13px] transition-colors ${
+          className={`flex items-center gap-1 px-1.5 py-[3px] cursor-pointer rounded text-[12px] transition-colors ${
             currentFilePath === node.path
-              ? "bg-[var(--color-accent)]/10 text-[var(--color-accent)]"
-              : "text-[var(--color-text-primary)] hover:bg-black/5 dark:hover:bg-white/5"
+              ? "text-[var(--color-accent)]"
+              : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-black/5 dark:hover:bg-white/5"
           }`}
-          style={{ paddingLeft: `${8 + depth * 14}px` }}
+          style={{ paddingLeft: `${4 + depth * 12}px` }}
           onClick={() => node.isDirectory ? toggleExpand(node.path) : onFileClick(node.path, node.name)}
         >
-          <span className="text-[10px] w-3.5 text-center shrink-0 text-[var(--color-text-secondary)]">
+          <span className="text-[9px] w-3 shrink-0 opacity-50">
             {node.isDirectory ? (expandedDirs.has(node.path) ? "▾" : "▸") : ""}
           </span>
           <span className="truncate">{node.name}</span>
@@ -61,7 +61,7 @@ export function FileTree({ onFileClick }: FileTreeProps) {
     ));
 
   if (fileTree.length === 0) {
-    return <p className="text-xs text-[var(--color-text-secondary)] px-2 py-4 text-center">空文件夹</p>;
+    return <p className="text-[11px] text-[var(--color-text-secondary)] px-1.5 py-3 text-center">空</p>;
   }
 
   return <div>{renderNodes(fileTree)}</div>;

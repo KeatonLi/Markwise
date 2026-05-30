@@ -2,10 +2,13 @@ name: Build and Release
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
-    branches: [main]
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   build-windows:
@@ -20,41 +23,15 @@ jobs:
 
       - run: npm ci
 
-      - name: Build Tauri (Windows)
-        uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Markwise v__VERSION__"
-          releaseBody: "See assets to download this version."
+          releaseBody: "See assets below to download."
           releaseDraft: false
           prerelease: false
-          args: --target x86_64-pc-windows-msvc
-
-  build-macos-x64:
-    runs-on: macos-13
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Build Tauri (macOS x64)
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Markwise v__VERSION__"
-          releaseBody: "See assets to download this version."
-          releaseDraft: false
-          prerelease: false
-          args: --target x86_64-apple-darwin
 
   build-macos-arm64:
     runs-on: macos-latest
@@ -68,14 +45,13 @@ jobs:
 
       - run: npm ci
 
-      - name: Build Tauri (macOS arm64)
-        uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Markwise v__VERSION__"
-          releaseBody: "See assets to download this version."
+          releaseBody: "See assets below to download."
           releaseDraft: false
           prerelease: false
           args: --target aarch64-apple-darwin

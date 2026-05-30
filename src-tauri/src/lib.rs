@@ -1,4 +1,5 @@
 mod commands;
+mod menu;
 
 use commands::file;
 
@@ -7,6 +8,11 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
+        .setup(|app| {
+            let m = menu::build_menu(&app.handle())?;
+            app.set_menu(m)?;
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             file::read_file,
             file::write_file,

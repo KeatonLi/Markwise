@@ -28,12 +28,31 @@ npm run dev
 
 ## 打包发布
 
-```bash
-# 生成安装包
-npm run tauri build
+### 本地打包
 
-# Windows 输出: src-tauri/target/release/bundle/msi/
-# macOS 输出:   src-tauri/target/release/bundle/dmg/
+```bash
+npm run tauri build
+# Windows: src-tauri/target/release/bundle/msi/
+# macOS:   src-tauri/target/release/bundle/dmg/
+```
+
+### GitHub Actions 自动发布
+
+推送带版本号的 tag 即可自动触发构建和 Release：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+GitHub Actions 会自动构建 Windows (.msi/.exe) 和 macOS (.dmg) 安装包，并发布到 Release 页面。
+
+### 质量检查
+
+```bash
+npm run check   # TypeScript + Vite + Rust 全量检查
+npm run lint    # ESLint
+npm run fmt     # Prettier 格式化
 ```
 
 ## AI 设置
